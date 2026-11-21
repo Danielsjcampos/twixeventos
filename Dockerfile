@@ -1,7 +1,7 @@
 # ─────────────────────────────────────────────────────────
 # Stage 1 – Dependências
 # ─────────────────────────────────────────────────────────
-FROM node:20-alpine AS deps
+FROM node:22.23.5-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS deps
 RUN apk add --no-cache libc6-compat python3 make g++
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -10,7 +10,7 @@ RUN npm ci
 # ─────────────────────────────────────────────────────────
 # Stage 2 – Build
 # ─────────────────────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:22.23.5-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -24,7 +24,7 @@ RUN npm run build
 # ─────────────────────────────────────────────────────────
 # Stage 3 – Runner (imagem final enxuta)
 # ─────────────────────────────────────────────────────────
-FROM node:20-alpine AS runner
+FROM node:22.23.5-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
