@@ -1,10 +1,15 @@
 import { test, expect } from '@playwright/test'
 
+// Login real do painel: passe ADMIN_EMAIL e ADMIN_PASSWORD no ambiente. Sem eles, os testes com login são pulados.
+const email = process.env.ADMIN_EMAIL ?? ''
+const senha = process.env.ADMIN_PASSWORD ?? ''
+
 // Faz login uma vez e reutiliza a sessão em todos os testes deste arquivo
 test.beforeEach(async ({ page }) => {
+  test.skip(!email || !senha, 'Defina ADMIN_EMAIL e ADMIN_PASSWORD')
   await page.goto('/auth/login')
-  await page.fill('input[type="email"]', 'daniel@twixeventos.com')
-  await page.fill('input[type="password"]', 'admin123')
+  await page.fill('input[type="email"]', email)
+  await page.fill('input[type="password"]', senha)
   await page.click('button[type="submit"]')
   await page.waitForURL(/admin/, { timeout: 10000 })
 })

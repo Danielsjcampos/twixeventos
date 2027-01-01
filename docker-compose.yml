@@ -11,6 +11,9 @@ services:
       POSTGRES_DB:       ${POSTGRES_DB:-twixeventos}
       POSTGRES_USER:     ${POSTGRES_USER:-twix}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Usados só no primeiro start, para criar o admin inicial
+      ADMIN_EMAIL:       ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD:    ${ADMIN_PASSWORD:-}
     volumes:
       - twix_pgdata:/var/lib/postgresql/data
       # Cria o schema automaticamente no PRIMEIRO start (banco vazio)

@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { User, Lock, ArrowRight, Zap } from 'lucide-react'
+import { User, Lock, ArrowRight } from 'lucide-react'
 import { SmokeyBackground } from '@/components/ui/smokey-background'
 
 const schema = z.object({
@@ -16,21 +16,13 @@ const schema = z.object({
 })
 type FormData = z.infer<typeof schema>
 
-const DEV_EMAIL = 'daniel@twixeventos.com'
-const DEV_PASSWORD = 'admin123'
-
 export default function LoginPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
 
-  const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
   })
-
-  const fillDevCredentials = () => {
-    setValue('email', DEV_EMAIL)
-    setValue('password', DEV_PASSWORD)
-  }
 
   const onSubmit = async (data: FormData) => {
     setLoading(true)
@@ -107,19 +99,6 @@ export default function LoginPage() {
             {loading ? 'Entrando...' : 'Acessar Painel'}
             {!loading && <ArrowRight className="ml-2 h-5 w-5 transform group-hover:translate-x-1 transition-transform" />}
           </button>
-
-          {process.env.NODE_ENV === 'development' && (
-            <div className="pt-2">
-              <button
-                type="button"
-                onClick={fillDevCredentials}
-                className="w-full flex items-center justify-center gap-2 border border-dashed border-white/20 hover:border-blue-400/50 hover:bg-blue-400/10 text-gray-300 hover:text-blue-300 text-xs py-3 rounded-xl transition-colors"
-              >
-                <Zap className="w-3.5 h-3.5" />
-                Acesso rápido — Dev ({DEV_EMAIL})
-              </button>
-            </div>
-          )}
         </form>
         
         <p className="text-center text-xs text-gray-400/80 pt-4">

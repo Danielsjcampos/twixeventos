@@ -332,8 +332,16 @@ INSERT INTO configuracoes (chave, valor, descricao) VALUES
   ('glossario_ads_ativo',     'true',         'CTAs in-content no glossário')
 ON CONFLICT (chave) DO NOTHING;
 
--- Usuário admin inicial — login: daniel@twixeventos.com / senha: admin123
--- (troque a senha depois; hash bcrypt de 'admin123')
-INSERT INTO admin_users (email, password_hash, nome) VALUES
-  ('daniel@twixeventos.com', '$2b$10$j9qlALMrm9aQ0M35Erf3GudOxsKGwxPurNMZ4GdcB8pemOtXAU99m', 'Daniel Marques')
+-- Usuário admin inicial: só é criado se o banco subir com ADMIN_EMAIL e
+-- ADMIN_PASSWORD no ambiente (ver docker-compose.yml). Nunca escreva a senha aqui.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+\getenv admin_email ADMIN_EMAIL
+\getenv admin_password ADMIN_PASSWORD
+\if :{?admin_email}
+\if :{?admin_password}
+INSERT INTO admin_users (email, password_hash, nome)
+SELECT :'admin_email', crypt(:'admin_password', gen_salt('bf', 10)), 'Daniel Marques'
+WHERE :'admin_email' <> '' AND :'admin_password' <> ''
 ON CONFLICT (email) DO NOTHING;
+\endif
+\endif
