@@ -4,10 +4,12 @@ import { brinquedos } from '@/lib/db/schema'
 import { eq, sql } from 'drizzle-orm'
 import { readFile } from 'fs/promises'
 import path from 'path'
+import sharp from 'sharp'
 
 export const runtime = 'nodejs'
 
-// Placeholder SVG returned when no image exists
+// Desenho usado quando o brinquedo não tem foto. Sai em WebP porque o redutor
+// de imagens do Next recusa SVG e o cartão ficaria com a imagem quebrada.
 const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
   <rect width="400" height="300" fill="#1e293b"/>
   <rect x="150" y="100" width="100" height="100" rx="8" fill="#334155"/>
@@ -17,9 +19,10 @@ const PLACEHOLDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" hei
 
 const CACHE = 'public, max-age=86400, stale-while-revalidate=604800'
 
-function placeholder() {
-  return new Response(PLACEHOLDER_SVG, {
-    headers: { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'public, max-age=60' },
+async function placeholder() {
+  const webp = await sharp(Buffer.from(PLACEHOLDER_SVG)).webp().toBuffer()
+  return new Response(new Uint8Array(webp), {
+    headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=60' },
   })
 }
 
