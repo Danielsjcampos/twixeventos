@@ -1,10 +1,18 @@
+import bcrypt from 'bcryptjs'
 import { neon } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
 import * as schema from '../lib/db/schema'
 
-const DATABASE_URL = 'postgresql://neondb_owner:npg_aM10bQZrcwoi@ep-misty-lab-acmq6rff.sa-east-1.aws.neon.tech/neondb?sslmode=require'
+// Sem valor padrão de propósito: este script grava no banco que for indicado.
+function obrigatoria(nome: string): string {
+  const valor = process.env[nome]
+  if (!valor) throw new Error(`Defina ${nome} no ambiente antes de rodar o seed.`)
+  return valor
+}
 
-const sql = neon(DATABASE_URL)
+const sql = neon(obrigatoria('DATABASE_URL'))
+const adminEmail = obrigatoria('ADMIN_EMAIL')
+const adminPassword = obrigatoria('ADMIN_PASSWORD')
 const db = drizzle(sql, { schema })
 
 async function seed() {
@@ -19,10 +27,10 @@ async function seed() {
   ]).onConflictDoNothing()
   console.log('✅ Configurações inseridas')
 
-  // Admin user (senha: twix@2025)
+  // Usuário admin inicial
   await db.insert(schema.adminUsers).values([{
-    email: 'admin@twixeventos.com',
-    passwordHash: '$2b$12$y0pQfLCBXevVJHI.ThE2jup0cP0ouWs.nPXwEk1Skn0onk6t8QzVS',
+    email: adminEmail,
+    passwordHash: await bcrypt.hash(adminPassword, 10),
     nome: 'Admin Twix',
   }]).onConflictDoNothing()
   console.log('✅ Usuário admin inserido')

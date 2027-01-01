@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test'
 
+// Login real do painel: passe ADMIN_EMAIL e ADMIN_PASSWORD no ambiente. Sem eles, os testes com login são pulados.
+const email = process.env.ADMIN_EMAIL ?? ''
+const senha = process.env.ADMIN_PASSWORD ?? ''
+
 test.describe('Autenticação', () => {
   test('Página de login — carrega formulário', async ({ page }) => {
     await page.goto('/auth/login')
@@ -25,9 +29,10 @@ test.describe('Autenticação', () => {
   })
 
   test('Login com credenciais corretas — redireciona para dashboard', async ({ page }) => {
+    test.skip(!email || !senha, 'Defina ADMIN_EMAIL e ADMIN_PASSWORD')
     await page.goto('/auth/login')
-    await page.fill('input[type="email"]', 'daniel@twixeventos.com')
-    await page.fill('input[type="password"]', 'admin123')
+    await page.fill('input[type="email"]', email)
+    await page.fill('input[type="password"]', senha)
     await page.click('button[type="submit"]')
     // Aguarda redirecionamento para o admin
     await expect(page).toHaveURL(/admin/, { timeout: 10000 })
