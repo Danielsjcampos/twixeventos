@@ -1,6 +1,6 @@
 import { db } from '../index'
 import { glossarioTermos } from '../schema'
-import { eq, and, asc, ilike, or } from 'drizzle-orm'
+import { eq, and, asc, ilike, or, sql } from 'drizzle-orm'
 
 // ── Funções Públicas ──────────────────────────────────────────
 
@@ -13,6 +13,47 @@ export const getTermosPublicados = () =>
     .from(glossarioTermos)
     .where(eq(glossarioTermos.status, 'publicado'))
     .orderBy(asc(glossarioTermos.termo))
+
+export interface TermoDaLista {
+  id: string
+  termo: string
+  slug: string
+  letra: string
+  nicho: string
+  resumo: string
+}
+
+/**
+ * Lista pública do glossário, só com o que o cartão mostra. O texto completo de
+ * todos os verbetes soma 3,5 MB: não cabia no cache do Next (limite de 2 MB) e
+ * ia inteiro no HTML da página.
+ */
+export const getListaTermos = async (): Promise<TermoDaLista[]> =>
+  (await getTermosPublicados()).map(t => {
+    const texto = (t.conteudo ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+    return {
+      id: t.id,
+      termo: t.termo,
+      slug: t.slug,
+      letra: t.letra,
+      nicho: t.nicho,
+      resumo: texto.length > 130 ? texto.substring(0, 130).trim() + '...' : texto,
+    }
+  })
+
+/** Ids dos verbetes publicados cujo texto contém a busca, sem diferenciar maiúsculas. */
+export const buscarNoConteudoDosTermos = async (busca: string): Promise<string[]> =>
+  (
+    await db
+      .select({ id: glossarioTermos.id })
+      .from(glossarioTermos)
+      .where(
+        and(
+          eq(glossarioTermos.status, 'publicado'),
+          sql`strpos(lower(${glossarioTermos.conteudo}), lower(${busca})) > 0`,
+        ),
+      )
+  ).map(t => t.id)
 
 /**
  * Retorna verbetes de uma determinada letra inicial

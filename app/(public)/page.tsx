@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { getBrinquedosDestaque } from '@/lib/db/queries/brinquedos'
 import { getConfig } from '@/lib/db/queries/configuracoes'
+import { slidesSemBase64 } from '@/lib/imagem-config'
 import { Header } from '@/components/public/Header'
 import { Hero } from '@/components/public/Hero'
 import { AuthorityBar } from '@/components/public/AuthorityBar'
@@ -59,7 +60,7 @@ const getHomeDataCache = unstable_cache(
       getConfig('video_apresentacao'),
       getConfig('hero_slides'),
     ])
-    return { allDestaques, videoUrl, heroSlidesRaw }
+    return { allDestaques, videoUrl, heroSlidesRaw: slidesSemBase64(heroSlidesRaw) }
   },
   ['home-public-data'],
   { revalidate: 300 },

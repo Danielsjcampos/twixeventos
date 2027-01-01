@@ -69,8 +69,8 @@ export default async function BioPage() {
                     src={`/api/public/img/${b.id}`}
                     alt={b.nome}
                     fill
+                    sizes="(max-width: 384px) 33vw, 128px"
                     className="object-cover"
-                    unoptimized
                   />
                 </div>
                 <p className="text-brand-muted text-[10px] text-center mt-1 truncate">{b.nome}</p>

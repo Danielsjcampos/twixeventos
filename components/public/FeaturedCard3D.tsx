@@ -132,10 +132,9 @@ export function FeaturedCard3D({ brinquedo, index }: FeaturedCard3DProps) {
                   transform: hovered ? 'scale(1.08)' : 'scale(1)',
                   transition: 'transform 500ms cubic-bezier(0.03, 0.98, 0.52, 0.99)',
                 }}
-                sizes="(max-width: 768px) 50vw, 25vw"
+                sizes="(max-width: 896px) 50vw, 440px"
                 priority={index === 0}
                 onError={() => setImgError(true)}
-                unoptimized
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-brand-surface-2">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { unstable_cache } from 'next/cache'
 import { Barlow_Condensed, DM_Sans } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
@@ -16,6 +17,25 @@ const body = DM_Sans({
 })
 
 import { getConfig } from '@/lib/db/queries/configuracoes'
+import { enderecoImagem } from '@/lib/imagem-config'
+
+// Roda em toda página: guarda por 5 min, como o cabeçalho e a home.
+const getSeoCache = unstable_cache(
+  async () => {
+    const [titulo, descricao, verificacao, imagem, palavras] = await Promise.all([
+      getConfig('seo_titulo_padrao'),
+      getConfig('seo_descricao_padrao'),
+      getConfig('google_site_verification'),
+      getConfig('og_image_url'),
+      getConfig('seo_palavras_chave'),
+    ])
+    // Endereço completo: WhatsApp e redes não leem imagem embutida em base64.
+    const ogImage = imagem && new URL(enderecoImagem('og_image_url', imagem), 'https://twixeventos.com').href
+    return [titulo, descricao, verificacao, ogImage, palavras] as const
+  },
+  ['seo-padrao'],
+  { revalidate: 300 },
+)
 
 export async function generateMetadata(): Promise<Metadata> {
   let siteNome: string | null = null
@@ -25,13 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
   let keywords: string | null = null
 
   try {
-    const configs = await Promise.all([
-      getConfig('seo_titulo_padrao'),
-      getConfig('seo_descricao_padrao'),
-      getConfig('google_site_verification'),
-      getConfig('og_image_url'),
-      getConfig('seo_palavras_chave'),
-    ])
+    const configs = await getSeoCache()
     siteNome = configs[0]
     siteDesc = configs[1]
     verification = configs[2]

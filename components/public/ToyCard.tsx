@@ -73,10 +73,9 @@ export function ToyCard({ brinquedo, priority = false }: ToyCardProps) {
             alt={nome}
             fill
             className="object-cover group-hover:scale-105 transition-transform duration-300"
-            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 420px"
             priority={priority}
             onError={() => setImgError(true)}
-            unoptimized
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-brand-surface-2">

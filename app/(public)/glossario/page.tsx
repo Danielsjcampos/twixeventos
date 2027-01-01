@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache'
 import { Header } from '@/components/public/Header'
 import { Footer } from '@/components/public/Footer'
 import { WhatsAppButton } from '@/components/public/WhatsAppButton'
-import { getTermosPublicados } from '@/lib/db/queries/glossario'
+import { getListaTermos } from '@/lib/db/queries/glossario'
 import { GlossarioPublicClient } from '@/components/public/GlossarioPublicClient'
 import type { Metadata } from 'next'
 
@@ -15,8 +15,8 @@ export const dynamic = 'force-dynamic'
 
 // 777 termos: cache server-side por 10 min para não consultar o banco a cada request.
 const getTermosCache = unstable_cache(
-  () => getTermosPublicados(),
-  ['public-glossario-termos'],
+  () => getListaTermos(),
+  ['public-glossario-lista'],
   { revalidate: 600 },
 )
 

@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useEffect, useCallback } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Package, ChevronLeft, ChevronRight } from 'lucide-react'
 import { whatsappLink, WHATSAPP_NUMBER } from '@/lib/utils'
@@ -56,10 +57,16 @@ function SlideBackground({ slide, active }: { slide: HeroSlide; active: boolean 
   if (slide.tipo === 'imagem' && slide.fundoUrl) {
     return (
       <>
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        <Image
+          src={slide.fundoUrl}
+          alt=""
+          fill
+          sizes="100vw"
+          priority={active}
+          // Endereço de fora do site pode não estar liberado para redução.
+          unoptimized={!slide.fundoUrl.startsWith('/')}
+          className="object-cover object-center"
           style={{
-            backgroundImage: `url(${slide.fundoUrl})`,
             // Ken Burns: slow zoom only when this slide is active
             transform: active ? 'scale(1.08)' : 'scale(1)',
             transition: active ? 'transform 6s ease-out' : 'none',

@@ -4,23 +4,10 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Search, BookOpen, ArrowRight, CornerDownRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
-
-interface Termo {
-  id: string
-  termo: string
-  slug: string
-  letra: string
-  nicho: string
-  conteudo: string | null
-  status: string
-  seoTitle: string | null
-  seoDescription: string | null
-  createdAt: Date
-  updatedAt: Date
-}
+import type { TermoDaLista } from '@/lib/db/queries/glossario'
 
 interface Props {
-  termos: Termo[]
+  termos: TermoDaLista[]
 }
 
 const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
@@ -39,16 +26,30 @@ export function GlossarioPublicClient({ termos }: Props) {
     return () => clearTimeout(id)
   }, [busca])
 
-  // Filtrar termos publicados
-  const termosPublicados = termos.filter(t => t.status === 'publicado')
+  // Busca dentro do texto dos verbetes: feita no servidor, chega logo após o título
+  const [noConteudo, setNoConteudo] = useState<{ busca: string; ids: Set<string> } | null>(null)
+  useEffect(() => {
+    if (busca.trim() === '') return
+    const controle = new AbortController()
+    const id = setTimeout(() => {
+      fetch(`/api/public/glossario-busca?q=${encodeURIComponent(busca)}`, { signal: controle.signal })
+        .then(r => (r.ok ? r.json() : []))
+        .then((ids: string[]) => setNoConteudo({ busca, ids: new Set(ids) }))
+        .catch(() => {})
+    }, 250)
+    return () => {
+      clearTimeout(id)
+      controle.abort()
+    }
+  }, [busca])
 
   // Aplicar filtros de busca e letra
-  const termosFiltrados = termosPublicados.filter(t => {
+  const termosFiltrados = termos.filter(t => {
     const matchesBusca =
       busca.trim() === '' ||
       t.termo.toLowerCase().includes(busca.toLowerCase()) ||
       t.nicho.toLowerCase().includes(busca.toLowerCase()) ||
-      (t.conteudo && t.conteudo.toLowerCase().includes(busca.toLowerCase()))
+      (noConteudo?.busca === busca && noConteudo.ids.has(t.id))
 
     const matchesLetra = letraAtiva === null || t.letra === letraAtiva
 
@@ -60,9 +61,9 @@ export function GlossarioPublicClient({ termos }: Props) {
     if (!acc[t.letra]) acc[t.letra] = []
     acc[t.letra].push(t)
     return acc
-  }, {} as Record<string, Termo[]>)
+  }, {} as Record<string, TermoDaLista[]>)
 
-  const letrasDisponiveis = Array.from(new Set(termosPublicados.map(t => t.letra)))
+  const letrasDisponiveis = Array.from(new Set(termos.map(t => t.letra)))
 
   return (
     <div className="space-y-12">
@@ -142,15 +143,6 @@ export function GlossarioPublicClient({ termos }: Props) {
                 {/* Grid de termos desta letra */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   {termosAgrupados[letra].map(t => {
-                    // Extrair resumo do HTML de forma segura e rápida compatível com servidor
-                    const textoLimpo = (t.conteudo ?? '')
-                      .replace(/<[^>]*>/g, ' ')
-                      .replace(/\s+/g, ' ')
-                      .trim()
-                    const resumo = textoLimpo.length > 130 
-                      ? textoLimpo.substring(0, 130).trim() + '...' 
-                      : textoLimpo
-
                     return (
                       <Link
                         key={t.id}
@@ -167,9 +159,9 @@ export function GlossarioPublicClient({ termos }: Props) {
                           <p className="text-brand-muted text-xs font-semibold uppercase tracking-wider mt-1 opacity-80">
                             {t.nicho}
                           </p>
-                          {resumo && (
+                          {t.resumo && (
                             <p className="text-brand-muted text-xs leading-relaxed mt-3 group-hover:text-brand-text/90 transition-colors">
-                              {resumo}
+                              {t.resumo}
                             </p>
                           )}
                         </div>
